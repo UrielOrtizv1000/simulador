@@ -6,16 +6,18 @@ The project is a static web application built with HTML, CSS, and JavaScript. It
 
 ## Current exam
 
-The current edition covers **transportation, transshipment, assignment, and the MODI method** using only the questions supplied for the active review.
+The current edition covers **object-oriented programming in Python (PY3er)** using only the study files supplied for the active review.
 
-It contains **16 questions across four topics**:
+It contains **52 questions across six topics**:
 
-1. Fundamental network and model concepts
-2. Transportation, transshipment, and assignment models
-3. Balance, transportation bases, and degeneracy
-4. Adjustment cycles and MODI optimality
+1. Encapsulation, naming conventions, name mangling, and `property`
+2. Single and multiple inheritance, MRO, and mixins
+3. Dynamic polymorphism
+4. SOLID principles
+5. SQL with SQLite
+6. Type hints and duck typing
 
-The bank is based exclusively on the three supplied images: six short-answer questions with their provided answers and ten final self-assessment questions. The first exercise remains one grouped true/false question with five statements. Open questions include concise model answers for direct study.
+Every question cites the source file and section it comes from. Where a source script contains a mistake (for example, a missing `import sqlite3`), the question points it out rather than repeating it.
 
 > The active subject changes over time. This README describes the simulator as a reusable project and documents the exam currently loaded in `js/preguntas.js`.
 
