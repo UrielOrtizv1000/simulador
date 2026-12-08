@@ -5,7 +5,7 @@ const {TOPICS,QUESTION_BANK}=context;function assert(ok,msg){if(!ok)throw new Er
 const EXPECTED_TOPICS=['etica','microsoft','unix','ids','trafico','escaneo','hardening'];
 assert(Array.isArray(TOPICS)&&TOPICS.length===EXPECTED_TOPICS.length,`Se esperaban ${EXPECTED_TOPICS.length} temas`);
 assert(TOPICS.every((t,i)=>t.id===EXPECTED_TOPICS[i]&&t.name&&t.short&&t.color),'Temas inesperados');
-assert(Array.isArray(QUESTION_BANK)&&QUESTION_BANK.length===108,'Se esperaban 108 preguntas');
+assert(Array.isArray(QUESTION_BANK)&&QUESTION_BANK.length===60,'Se esperaban 60 preguntas');
 const topicIds=new Set(TOPICS.map(t=>t.id)),ids=new Set(),counts=new Map(TOPICS.map(t=>[t.id,0])),types={};
 const supported=new Set(['mc','vf','fill','match','connect','diagram','open','vf_group','fill_group']);
 assert(topicIds.size===TOPICS.length,'IDs de tema duplicados');
@@ -19,13 +19,13 @@ for(const q of QUESTION_BANK){
  else if(q.type==='open')assert(q.model&&q.model.trim(),`${q.id}: modelo`);
  else assert(false,`${q.id}: tipo no usado en esta edición`);
 }
-for(const [topic,n] of counts)assert(n>=9,`${topic}: muy pocas preguntas (${n})`);
+for(const [topic,n] of counts)assert(n>=5,`${topic}: muy pocas preguntas (${n})`);
 assert(types.mc>0&&types.vf>0&&types.open>0,'Faltan tipos de pregunta');
 assert(!/\bMODI\b|transbordo|problema de transporte/.test(source),'Todavía existe contenido de una edición anterior');
 assert(!/matr[ií]cula|Equipo \d/i.test(source),'El banco no debe incluir datos de alumnos ni equipos');
 const index=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 assert(index.includes('Seguridad en sistemas de cómputo'),'Título de portada desactualizado');
-assert(index.includes('seguridad-1'),'Clave de caché del banco desactualizada');
-assert(index.includes('>108</div>')&&index.includes('>7</div>'),'Totales de portada desactualizados');
-assert(index.includes('Pregunta 1 / 108'),'Contador inicial desactualizado');
+assert(index.includes('seguridad-2'),'Clave de caché del banco desactualizada');
+assert(index.includes('>60</div>')&&index.includes('>7</div>'),'Totales de portada desactualizados');
+assert(index.includes('Pregunta 1 / 60'),'Contador inicial desactualizado');
 console.log(`Validated ${QUESTION_BANK.length} questions across ${TOPICS.length} topics.`,types,Object.fromEntries(counts));

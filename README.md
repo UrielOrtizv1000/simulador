@@ -8,7 +8,7 @@ The project is a static web application built with HTML, CSS, and JavaScript. It
 
 The current edition covers **Seguridad en Sistemas de Cómputo I**: attacks on Microsoft and UNIX systems, hacking ethics and the UNIX security tools studied in the course.
 
-It contains **108 questions across seven topics**:
+It contains **60 questions across seven topics**:
 
 1. Hacking ethics and the legal framework
 2. Attacks on Microsoft systems
@@ -18,7 +18,7 @@ It contains **108 questions across seven topics**:
 6. Scanning and reconnaissance: Nmap
 7. Integrity and response: AIDE, rkhunter and fail2ban
 
-The bank has 61 multiple-choice, 22 true-or-false and 25 open questions. The three general documents (Microsoft attacks, UNIX attacks and hacking ethics) carry the most questions. Each tool document contributes between 5 and 6. Claims in the study documents that disagree with the tools' official documentation were left out of the bank instead of being turned into questions.
+The bank has 37 multiple-choice, 14 true-or-false and 9 open questions, sized to fit the 90-minute timer. The three general documents (Microsoft attacks, UNIX attacks and hacking ethics) carry 29 of them, and the tool documents carry 31. Claims in the study documents that disagree with the tools' official documentation were left out of the bank instead of being turned into questions.
 
 > The active subject changes over time. This README describes the simulator as a reusable project and documents the exam currently loaded in `js/preguntas.js`.
 
