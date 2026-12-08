@@ -6,18 +6,19 @@ The project is a static web application built with HTML, CSS, and JavaScript. It
 
 ## Current exam
 
-The current edition covers **object-oriented programming in Python (PY3er)** using only the study files supplied for the active review.
+The current edition covers **Seguridad en Sistemas de Cómputo I**: attacks on Microsoft and UNIX systems, hacking ethics and the UNIX security tools studied in the course.
 
-It contains **52 questions across six topics**:
+It contains **108 questions across seven topics**:
 
-1. Encapsulation, naming conventions, name mangling, and `property`
-2. Single and multiple inheritance, MRO, and mixins
-3. Dynamic polymorphism
-4. SOLID principles
-5. SQL with SQLite
-6. Type hints and duck typing
+1. Hacking ethics and the legal framework
+2. Attacks on Microsoft systems
+3. Attacks on UNIX systems
+4. Intrusion detection: Snort and Suricata
+5. Traffic capture and analysis: tcpdump, Wireshark and arpwatch
+6. Scanning and reconnaissance: Nmap
+7. Integrity and response: AIDE, rkhunter and fail2ban
 
-Every question cites the source file and section it comes from. Where a source script contains a mistake (for example, a missing `import sqlite3`), the question points it out rather than repeating it.
+The bank has 61 multiple-choice, 22 true-or-false and 25 open questions. The three general documents (Microsoft attacks, UNIX attacks and hacking ethics) carry the most questions. Each tool document contributes between 5 and 6. Claims in the study documents that disagree with the tools' official documentation were left out of the bank instead of being turned into questions.
 
 > The active subject changes over time. This README describes the simulator as a reusable project and documents the exam currently loaded in `js/preguntas.js`.
 
