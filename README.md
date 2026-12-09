@@ -37,6 +37,7 @@ The bank has 37 multiple-choice, 11 true-or-false and 6 matching questions, mirr
 - 120-minute timer
 - Immediate feedback after each answer
 - Question map with free navigation
+- Results dashboard: donut of correct/partial/incorrect/blank, score by topic against a 70 % target, time per question, and attempt history (stored in the browser's localStorage)
 - Final score and breakdown by topic
 - Retry mode containing only missed questions
 - Randomized question and option order
@@ -54,7 +55,7 @@ python -m http.server 8080
 
 Then open `http://localhost:8080`.
 
-The Google Fonts stylesheet requires an internet connection. Without it, the simulator still works and uses system fallback fonts.
+The simulator uses system fonts and charts drawn as inline SVG, so it works fully offline.
 
 ## Project structure
 

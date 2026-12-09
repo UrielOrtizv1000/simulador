@@ -59,7 +59,8 @@ function fmtTime(sec){ var m=Math.floor(sec/60), s=sec%60; return (m<10?'0':'')+
 // Estado global del intento actual (examen completo o ronda de reintento).
 var state = {
   qById:{}, answers:{}, order:[], index:0, mode:'exam',
-  timeLeft:120*60, timerId:null, lastRetryStats:null
+  timeLeft:120*60, timerId:null, lastRetryStats:null,
+  qTime:{}, curId:null, curStart:0
 };
 
 // Crea una copia "de ejecución" de una pregunta con sus opciones/pares ya mezclados.
@@ -163,6 +164,7 @@ function startExam(){
   state.mode = 'exam';
   state.lastRetryStats = null;
   state.timeLeft = 120*60;
+  state.qTime = {}; state.curId = null;
   showScreen('exam');
   syncTopbarMode();
   renderPalette(); renderQuestion();
@@ -182,6 +184,7 @@ function startRetry(ids){
   state.index = 0;
   state.mode = 'retry';
   state.lastRetryStats = null;
+  state.qTime = {}; state.curId = null;
   if(state.timerId){ clearInterval(state.timerId); state.timerId=null; }
   showScreen('exam');
   syncTopbarMode();
@@ -204,8 +207,15 @@ function tick(){
 }
 function updateTimerDisplay(){
   var t = document.getElementById('timer');
-  t.textContent = fmtTime(Math.max(0,state.timeLeft));
+  document.getElementById('timer-txt').textContent = fmtTime(Math.max(0,state.timeLeft));
   t.classList.toggle('low', state.timeLeft<=300);
+}
+
+// Suma al reloj de la pregunta que estaba abierta el tiempo transcurrido y abre el de la nueva.
+function flushTime(nextId){
+  var now = Date.now();
+  if(state.curId && state.mode==='exam'){ state.qTime[state.curId] = (state.qTime[state.curId]||0) + (now-state.curStart)/1000; }
+  state.curId = nextId||null; state.curStart = now;
 }
 
 function ensureAns(id){ if(!state.answers[id]) state.answers[id]={}; return state.answers[id]; }
@@ -243,6 +253,7 @@ function feedbackTitle(status){
 // estado "checked" (bloqueado) leyendo/escribiendo directamente sobre el objeto `ans`.
 function renderQuestion(){
   var id = state.order[state.index];
+  flushTime(id);
   var q = state.qById[id];
   var ans = ensureAns(id);
   var card = document.getElementById('qcard');
@@ -673,6 +684,10 @@ function renderQuestion(){
 
   var modeLbl = state.mode==='retry' ? 'Reintento · Pregunta ' : 'Pregunta ';
   document.getElementById('progress-txt').textContent = modeLbl+(state.index+1)+' / '+state.order.length;
+  var answeredN = state.order.filter(function(x){ return getStatus(x)!=='unanswered'; }).length;
+  var pct = state.order.length ? Math.round(answeredN/state.order.length*100) : 0;
+  document.getElementById('progress-fill').style.width = pct+'%';
+  document.getElementById('progress-bar').setAttribute('aria-valuenow', String(pct));
   document.getElementById('btn-prev').disabled = state.index===0;
 }
 
@@ -685,6 +700,168 @@ document.getElementById('btn-finish-top').addEventListener('click', function(){
 });
 document.getElementById('btn-start').addEventListener('click', startExam);
 
+// ---------- historial (localStorage) y gráficas ----------
+var HIST_KEY = 'simulador:hist:' + TOPICS.map(function(t){return t.id;}).join('-');
+function loadHistory(){
+  try{ var a = JSON.parse(localStorage.getItem(HIST_KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; }
+}
+function saveHistory(list){ try{ localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(-30))); }catch(e){} }
+function countStatuses(){
+  var c = {correct:0, partial:0, incorrect:0, unanswered:0};
+  ALL_IDS.forEach(function(id){ c[getStatus(id)]++; });
+  return c;
+}
+// Guarda el intento completo recién terminado para la gráfica de historial.
+function saveAttempt(){
+  var s = computeScores(), c = countStatuses();
+  var list = loadHistory();
+  list.push({t:Date.now(), score:s.overall, correct:c.correct, partial:c.partial, incorrect:c.incorrect, blank:c.unanswered, secs:120*60-state.timeLeft});
+  saveHistory(list);
+}
+
+var SVGNS = 'http://www.w3.org/2000/svg';
+function sv(tag, attrs, children){
+  var e = document.createElementNS(SVGNS, tag);
+  if(attrs){ for(var k in attrs){ if(k==='text') e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]); } }
+  (children||[]).forEach(function(c){ if(c) e.appendChild(c); });
+  return e;
+}
+function fmtDur(sec){ sec=Math.round(sec); var m=Math.floor(sec/60), r=sec%60; return m+':'+(r<10?'0':'')+r; }
+function bandColor(pct){ return pct>=70 ? 'var(--success)' : (pct>=50 ? 'var(--warning)' : 'var(--danger)'); }
+
+// Dona de aciertos / parciales / errores / en blanco. Cada segmento lleva su cifra en la leyenda.
+function renderDonut(wrap, legend, c){
+  wrap.innerHTML=''; legend.innerHTML='';
+  var total = ALL_IDS.length;
+  var parts = [
+    {k:'correct', label:'Correctas', color:'var(--success)'},
+    {k:'partial', label:'Parciales', color:'var(--warning)'},
+    {k:'incorrect', label:'Incorrectas', color:'var(--danger)'},
+    {k:'unanswered', label:'Sin responder', color:'var(--border-strong)'}
+  ];
+  var svg = sv('svg',{viewBox:'0 0 42 42', role:'img', 'aria-label':'Distribución de respuestas: '+parts.map(function(p){return c[p.k]+' '+p.label.toLowerCase();}).join(', ')});
+  svg.appendChild(sv('circle',{cx:21, cy:21, r:15.9155, fill:'none', stroke:'var(--track)', 'stroke-width':5}));
+  var offset = 0;
+  parts.forEach(function(p){
+    var len = total ? c[p.k]/total*100 : 0;
+    if(len>0) svg.appendChild(sv('circle',{cx:21, cy:21, r:15.9155, fill:'none', stroke:p.color, 'stroke-width':5, 'stroke-dasharray':len+' '+(100-len), 'stroke-dashoffset':String(-offset)}));
+    offset += len;
+    legend.appendChild(el('li',{},[
+      el('span',{},[ el('i',{style:'background:'+p.color}), document.createTextNode(p.label) ]),
+      el('b',{text:String(c[p.k])})
+    ]));
+  });
+  wrap.appendChild(svg);
+}
+
+// Barras por tema: color por banda de desempeño, cifra exacta y marca de meta en 70 %.
+function renderTopicBars(list, s){
+  list.innerHTML='';
+  TOPICS.forEach(function(t){
+    var pct = s.topicPct[t.id], n=0, ok=0;
+    QUESTION_BANK.forEach(function(q){ if(q.topic===t.id){ n++; if(getStatus(q.id)==='correct') ok++; } });
+    list.appendChild(el('div',{class:'bar-row'},[
+      el('div',{class:'bar-top'},[
+        el('span',{text:t.name}),
+        el('span',{class:'pct'},[ document.createTextNode(pct+'%'), el('span',{class:'cnt', text:ok+'/'+n}) ])
+      ]),
+      el('div',{class:'bar-track', role:'img', 'aria-label':t.name+': '+pct+' por ciento'},[
+        el('div',{class:'bar-fill', style:'width:'+pct+'%; background:'+bandColor(pct)+';'}),
+        el('span',{class:'bar-target', style:'left:70%'})
+      ])
+    ]));
+  });
+}
+
+// Tiempo por pregunta: una barra por pregunta en el orden en que se presentó, con el promedio.
+function renderTimeChart(wrap){
+  wrap.innerHTML='';
+  var ids = state.order, vals = ids.map(function(id){ return state.qTime[id]||0; });
+  var sum = vals.reduce(function(a,b){return a+b;},0);
+  if(state.mode!=='exam' || !ids.length || sum<1){
+    wrap.appendChild(el('div',{class:'chart-empty', text:'El tiempo por pregunta se mide durante un examen completo.'})); return;
+  }
+  var avg = sum/ids.length, max = Math.max.apply(null, vals);
+  var top = Math.max(10, Math.ceil(max/10)*10);
+  var W=520, H=190, L=34, R=6, T=8, B=26, iw=W-L-R, ih=H-T-B, bw=iw/ids.length;
+  var svg = sv('svg',{class:'chart', viewBox:'0 0 '+W+' '+H, role:'img', 'aria-label':'Tiempo por pregunta. Promedio '+fmtDur(avg)+'.'});
+  [0,0.5,1].forEach(function(f){
+    var y = T+ih-ih*f;
+    svg.appendChild(sv('line',{class:f===0?'axis':'grid', x1:L, x2:W-R, y1:y, y2:y}));
+    svg.appendChild(sv('text',{x:L-6, y:y+4, 'text-anchor':'end', text:String(Math.round(top*f))}));
+  });
+  var colorFor = {correct:'var(--success)', partial:'var(--warning)', incorrect:'var(--danger)', unanswered:'var(--border-strong)'};
+  vals.forEach(function(v,i){
+    var h = Math.max(1, v/top*ih), x = L+i*bw+bw*0.12;
+    var st = getStatus(ids[i]);
+    svg.appendChild(sv('rect',{x:x, y:T+ih-h, width:Math.max(1,bw*0.76), height:h, rx:1.5, fill:colorFor[st]},[ sv('title',{text:'Pregunta '+(i+1)+': '+fmtDur(v)+' · '+statusLabel(st)}) ]));
+  });
+  var ya = T+ih-avg/top*ih;
+  svg.appendChild(sv('line',{class:'avg', x1:L, x2:W-R, y1:ya, y2:ya}));
+  svg.appendChild(sv('text',{x:L, y:H-8, text:'1'}));
+  svg.appendChild(sv('text',{x:W-R, y:H-8, 'text-anchor':'end', text:String(ids.length)}));
+  svg.appendChild(sv('text',{x:(L+W-R)/2, y:H-8, 'text-anchor':'middle', text:'Pregunta'}));
+  wrap.appendChild(svg);
+  wrap.appendChild(el('div',{class:'chart-key'},[
+    el('span',{},[el('i',{style:'background:var(--success)'}), document.createTextNode('Correcta')]),
+    el('span',{},[el('i',{style:'background:var(--warning)'}), document.createTextNode('Parcial')]),
+    el('span',{},[el('i',{style:'background:var(--danger)'}), document.createTextNode('Incorrecta')]),
+    el('span',{},[el('i',{style:'background:var(--border-strong)'}), document.createTextNode('Sin responder')]),
+    el('span',{},[document.createTextNode('- - Promedio')])
+  ]));
+  var slow = vals.map(function(v,i){return {v:v,i:i};}).sort(function(a,b){return b.v-a.v;}).slice(0,3);
+  wrap.appendChild(el('div',{class:'stat-line'},[
+    el('span',{},[ document.createTextNode('Promedio '), el('b',{text:fmtDur(avg)}) ]),
+    el('span',{},[ document.createTextNode('Total '), el('b',{text:fmtDur(sum)}) ])
+  ]));
+  var sl = el('p',{class:'slow-list'}); sl.appendChild(document.createTextNode('Más lentas: '));
+  slow.forEach(function(x,k){ if(k) sl.appendChild(document.createTextNode(', ')); sl.appendChild(el('b',{text:'#'+(x.i+1)+' ('+fmtDur(x.v)+')'})); });
+  wrap.appendChild(sl);
+}
+
+// Historial: línea de calificación por intento completo, guardada en este navegador.
+function renderHistoryChart(wrap, withClear){
+  wrap.innerHTML='';
+  var h = loadHistory();
+  if(!h.length){
+    wrap.appendChild(el('div',{class:'chart-empty', text:'Aún no hay intentos guardados. Termina un examen completo y aparecerá aquí tu evolución.'})); return;
+  }
+  var W=520, H=190, L=34, R=14, T=10, B=26, iw=W-L-R, ih=H-T-B, n=h.length;
+  var svg = sv('svg',{class:'chart', viewBox:'0 0 '+W+' '+H, role:'img', 'aria-label':'Historial de calificaciones: '+h.map(function(a){return a.score+'%';}).join(', ')});
+  [0,50,100].forEach(function(v){
+    var y = T+ih-ih*v/100;
+    svg.appendChild(sv('line',{class:v===0?'axis':'grid', x1:L, x2:W-R, y1:y, y2:y}));
+    svg.appendChild(sv('text',{x:L-6, y:y+4, 'text-anchor':'end', text:v+'%'}));
+  });
+  var ty = T+ih-ih*0.7;
+  svg.appendChild(sv('line',{class:'avg', x1:L, x2:W-R, y1:ty, y2:ty}));
+  var pts = h.map(function(a,i){ return {x: n===1 ? L+iw/2 : L+iw*i/(n-1), y: T+ih-ih*a.score/100, a:a, i:i}; });
+  if(n>1){
+    svg.appendChild(sv('path',{class:'area', d:'M'+pts[0].x+' '+(T+ih)+' '+pts.map(function(p){return 'L'+p.x+' '+p.y;}).join(' ')+' L'+pts[n-1].x+' '+(T+ih)+' Z'}));
+    svg.appendChild(sv('polyline',{class:'line', points:pts.map(function(p){return p.x+','+p.y;}).join(' ')}));
+  }
+  pts.forEach(function(p){
+    var d = new Date(p.a.t);
+    svg.appendChild(sv('circle',{class:'pt'+(p.i===n-1?' last':''), cx:p.x, cy:p.y, r:4},[ sv('title',{text:'Intento '+(p.i+1)+': '+p.a.score+'% · '+d.toLocaleDateString('es-MX')+' · '+p.a.correct+' correctas'}) ]));
+  });
+  svg.appendChild(sv('text',{x:pts[0].x, y:H-8, 'text-anchor':n===1?'middle':'start', text:'Intento 1'}));
+  if(n>1) svg.appendChild(sv('text',{x:pts[n-1].x, y:H-8, 'text-anchor':'end', text:'Intento '+n}));
+  wrap.appendChild(svg);
+  var best = Math.max.apply(null, h.map(function(a){return a.score;}));
+  var last = h[n-1].score, prev = n>1 ? h[n-2].score : null;
+  var stats = el('div',{class:'stat-line'},[
+    el('span',{},[ document.createTextNode('Intentos '), el('b',{text:String(n)}) ]),
+    el('span',{},[ document.createTextNode('Mejor '), el('b',{text:best+'%'}) ]),
+    el('span',{},[ document.createTextNode('Último '), el('b',{text:last+'%'+(prev===null?'':(last>=prev?' (+':' (')+(last-prev)+')')}) ])
+  ]);
+  wrap.appendChild(stats);
+  if(withClear){
+    var clr = el('button',{class:'linkbtn', text:'Borrar historial'});
+    clr.addEventListener('click', function(){ if(confirm('¿Borrar el historial de intentos de este navegador?')){ saveHistory([]); renderHistoryChart(wrap, true); } });
+    wrap.appendChild(clr);
+  }
+}
+
 // ---------- results ----------
 
 // Detiene el temporizador (si corría) y pasa a la pantalla de resultados.
@@ -696,7 +873,9 @@ function finishExam(){
   } else {
     state.lastRetryStats = null;
   }
+  flushTime(null);
   if(state.timerId){ clearInterval(state.timerId); state.timerId=null; }
+  if(state.mode==='exam') saveAttempt();
   showScreen('results');
   renderResults();
 }
@@ -736,17 +915,20 @@ function renderResults(){
 
   var big = document.getElementById('score-big');
   big.textContent = s.overall+'%';
-  big.style.color = s.overall>=70 ? 'var(--success)' : (s.overall>=50 ? 'var(--warning)' : 'var(--danger)');
+  big.style.color = bandColor(s.overall);
   document.getElementById('score-msg').textContent = scoreMessage(s.overall);
-  document.getElementById('score-sub').textContent = ALL_IDS.length+' preguntas · calificación basada en tu intento más reciente de cada una.';
+  document.getElementById('score-sub').textContent = ALL_IDS.length+' preguntas · se toma tu intento más reciente de cada una.';
+  renderDonut(document.getElementById('donut-wrap'), document.getElementById('legend'), countStatuses());
 
   var failed = ALL_IDS.filter(isFailed);
   var ctaWrap = document.getElementById('retry-cta-wrap');
   ctaWrap.innerHTML='';
   if(failed.length>0){
     var cta = el('div',{class:'retry-cta'},[
-      el('div',{class:'rc-num', text:String(failed.length)}),
-      el('div',{class:'rc-lbl', text: failed.length===1 ? 'pregunta pendiente por dominar' : 'preguntas pendientes por dominar'})
+      el('div',{class:'rc-text'},[
+        el('div',{class:'rc-num', text:String(failed.length)}),
+        el('div',{class:'rc-lbl', text: failed.length===1 ? 'pregunta pendiente por dominar' : 'preguntas pendientes por dominar'})
+      ])
     ]);
     var rbtn = el('button',{class:'retry-btn', text:'Reintentar solo las falladas ('+failed.length+')'});
     rbtn.addEventListener('click', function(){ startRetry(failed); });
@@ -754,19 +936,17 @@ function renderResults(){
     ctaWrap.appendChild(cta);
   } else {
     ctaWrap.appendChild(el('div',{class:'retry-cta done'},[
-      el('div',{class:'rc-num', text:'0'}),
-      el('div',{class:'rc-lbl', text:'preguntas pendientes — ¡dominas todo el temario!'})
+      el('div',{class:'rc-text'},[
+        el('div',{class:'rc-num', text:'0'}),
+        el('div',{class:'rc-lbl', text:'preguntas pendientes: dominas todo el temario.'})
+      ])
     ]));
   }
 
-  var barsList = document.getElementById('bars-list'); barsList.innerHTML='';
-  TOPICS.forEach(function(t){
-    var pct = s.topicPct[t.id];
-    barsList.appendChild(el('div',{class:'bar-row'},[
-      el('div',{class:'bar-top'},[ el('span',{text:t.name}), el('span',{class:'pct', text:pct+'%'}) ]),
-      el('div',{class:'bar-track'},[ el('div',{class:'bar-fill', style:'width:'+pct+'%; background:var('+t.color+');'}) ])
-    ]));
-  });
+  renderTopicBars(document.getElementById('bars-list'), s);
+  document.getElementById('time-panel').hidden = state.mode!=='exam';
+  renderTimeChart(document.getElementById('time-chart'));
+  renderHistoryChart(document.getElementById('hist-chart'), false);
 
   renderReview();
 }
@@ -864,11 +1044,14 @@ document.getElementById('btn-restart').addEventListener('click', restart);
 document.getElementById('btn-restart-2').addEventListener('click', restart);
 function restart(){
   if(state.timerId){ clearInterval(state.timerId); state.timerId=null; }
+  renderHistoryChart(document.getElementById('hist-start-body'), true);
   showScreen('start');
 }
 
 // ---------- arranque ----------
 renderTopicChips();
+renderHistoryChart(document.getElementById('hist-start-body'), true);
+if(window.matchMedia && window.matchMedia('(min-width:981px)').matches) document.getElementById('palette-toggle').setAttribute('aria-expanded','true');
 showScreen('start');
 
 })();
