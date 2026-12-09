@@ -6,19 +6,21 @@ The project is a static web application built with HTML, CSS, and JavaScript. It
 
 ## Current exam
 
-The current edition covers **Seguridad en Sistemas de Cómputo I**: attacks on Microsoft and UNIX systems, hacking ethics and the UNIX security tools studied in the course.
+The current edition covers **Programación de Dispositivos Móviles** (Flutter): the syllabus announced for the final exam and the course practices (Formulario de Registro, TechLoan, nexasoft_incidencias and the SQLite task manager).
 
-It contains **60 questions across seven topics**:
+It contains **54 questions across nine topics**:
 
-1. Hacking ethics and the legal framework
-2. Attacks on Microsoft systems
-3. Attacks on UNIX systems
-4. Intrusion detection: Snort and Suricata
-5. Traffic capture and analysis: tcpdump, Wireshark and arpwatch
-6. Scanning and reconnaissance: Nmap
-7. Integrity and response: AIDE, rkhunter and fail2ban
+1. Dart and Flutter widgets
+2. Asynchronous programming: Future, async/await and Stream
+3. Widget lifecycle and state management
+4. Architecture and separation of responsibilities
+5. Local persistence: SharedPreferences and SQLite
+6. REST APIs, HTTP and JSON serialization
+7. Flutter, Node.js, Express, MySQL and CORS
+8. Errors, concurrency, transactions and data integrity
+9. Sensors, testing and version control
 
-The bank has 37 multiple-choice, 14 true-or-false and 9 open questions, sized to fit the 90-minute timer. The three general documents (Microsoft attacks, UNIX attacks and hacking ethics) carry 29 of them, and the tool documents carry 31. Claims in the study documents that disagree with the tools' official documentation were left out of the bank instead of being turned into questions.
+The bank has 37 multiple-choice, 11 true-or-false and 6 matching questions, mirroring the real exam formats. The timer is **120 minutes**, as in the real exam (20 questions), so the bank allows several practice rounds.
 
 > The active subject changes over time. This README describes the simulator as a reusable project and documents the exam currently loaded in `js/preguntas.js`.
 
@@ -32,7 +34,7 @@ The bank has 37 multiple-choice, 14 true-or-false and 9 open questions, sized to
 
 ## Features
 
-- 90-minute timer
+- 120-minute timer
 - Immediate feedback after each answer
 - Question map with free navigation
 - Final score and breakdown by topic

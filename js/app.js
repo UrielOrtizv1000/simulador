@@ -59,7 +59,7 @@ function fmtTime(sec){ var m=Math.floor(sec/60), s=sec%60; return (m<10?'0':'')+
 // Estado global del intento actual (examen completo o ronda de reintento).
 var state = {
   qById:{}, answers:{}, order:[], index:0, mode:'exam',
-  timeLeft:90*60, timerId:null, lastRetryStats:null
+  timeLeft:120*60, timerId:null, lastRetryStats:null
 };
 
 // Crea una copia "de ejecución" de una pregunta con sus opciones/pares ya mezclados.
@@ -153,7 +153,7 @@ function showScreen(name){
 
 // ---------- exam flow ----------
 
-// Arranca un examen completo: baraja las preguntas (ver QUESTION_BANK en preguntas.js) y arranca el temporizador de 90 min.
+// Arranca un examen completo: baraja las preguntas (ver QUESTION_BANK en preguntas.js) y arranca el temporizador de 120 min.
 function startExam(){
   state.qById = {};
   QUESTION_BANK.forEach(function(q){ state.qById[q.id] = buildRuntimeFor(q); });
@@ -162,7 +162,7 @@ function startExam(){
   state.index = 0;
   state.mode = 'exam';
   state.lastRetryStats = null;
-  state.timeLeft = 90*60;
+  state.timeLeft = 120*60;
   showScreen('exam');
   syncTopbarMode();
   renderPalette(); renderQuestion();
