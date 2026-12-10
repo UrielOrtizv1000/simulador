@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Examen en papel · Programación de dispositivos móviles</title>
+<script src="js/preguntas.js?v=flutter-5"></script>
+<style>
+  :root { --ink:#111; --soft:#555; --rule:#222; --accent:#5b21b6; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:#ececf1; color:var(--ink); font:11pt/1.35 "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+
+  /* ---------- panel de control (no se imprime) ---------- */
+  .bar { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:12px 24px; background:#fff; border-bottom:1px solid #d9d9e3; }
+  .bar h1 { margin:0 auto 0 0; font-size:16px; font-weight:800; letter-spacing:-.01em; }
+  .bar label { display:flex; gap:6px; align-items:center; font-size:14px; }
+  .bar input[type=text] { width:92px; padding:8px 10px; border:1px solid #c9c9d6; border-radius:8px; font:600 14px ui-monospace, Menlo, monospace; text-transform:uppercase; }
+  .btn { padding:10px 18px; border:0; border-radius:999px; font-weight:600; font-size:14px; font-family:inherit; cursor:pointer; background:#eee; color:#111; }
+  .btn:hover { background:#e0e0e8; }
+  .btn.primary { background:#7c3aed; color:#fff; }
+  .btn.primary:hover { background:#5b21b6; }
+  .hint { width:100%; margin:0; font-size:12px; color:#666; }
+
+  /* ---------- hoja ---------- */
+  .sheet { width:210mm; min-height:297mm; margin:18px auto; padding:16mm 16mm 14mm; background:#fff; box-shadow:0 2px 14px rgba(0,0,0,.18); }
+  .head { border:2px solid var(--rule); padding:10px 14px; }
+  .head-top { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; }
+  .head h2 { margin:0; font-size:15pt; line-height:1.15; letter-spacing:-.01em; }
+  .head .sub { margin:2px 0 0; color:var(--soft); font-size:10pt; }
+  .ver { text-align:right; font-size:9pt; color:var(--soft); white-space:nowrap; }
+  .ver b { display:block; font:700 13pt ui-monospace, Menlo, monospace; color:var(--ink); letter-spacing:.06em; }
+  .fields { display:grid; grid-template-columns:2fr 1fr; gap:6px 18px; margin-top:12px; }
+  .fields div { border-bottom:1px solid var(--rule); padding-bottom:1px; font-size:10pt; color:var(--soft); min-height:18px; }
+  .fields .full { grid-column:1 / -1; }
+  .score { display:grid; grid-template-columns:repeat(4,1fr); border:1px solid var(--rule); margin-top:12px; font-size:9pt; text-align:center; }
+  .score span { padding:3px 4px; border-right:1px solid var(--rule); }
+  .score span:last-child { border-right:0; }
+  .score .box { height:20px; border-top:1px solid var(--rule); grid-column:auto; }
+  .inst { margin:12px 0 4px; padding:8px 12px; background:#f4f4f6; border-left:4px solid var(--rule); font-size:10pt; }
+  .inst ul { margin:4px 0 0; padding-left:18px; }
+
+  .sec { margin:12px 0 6px; padding:4px 0; border-bottom:2px solid var(--rule); display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+  .sec { break-after:avoid; page-break-after:avoid; }
+  .sec h3 { margin:0; font-size:12pt; letter-spacing:.02em; text-transform:uppercase; }
+  .sec span { font-size:9.5pt; color:var(--soft); }
+  .sec-note { margin:0 0 8px; font-size:10pt; color:var(--soft); }
+
+  .q { break-inside:avoid; page-break-inside:avoid; display:grid; grid-template-columns:24px 1fr 52px; gap:0 8px; padding:5px 0; border-bottom:1px dotted #bbb; }
+  .q .n { font-weight:700; }
+  .q .t { font-weight:600; }
+  .q .ans { text-align:center; align-self:start; }
+  .q .ans i { display:block; width:40px; height:24px; border:1.5px solid var(--rule); margin:0 auto; }
+  .q .ans small { font-size:7.5pt; color:var(--soft); }
+  .opts { grid-column:2; margin:4px 0 0; padding:0; list-style:none; display:grid; grid-template-columns:1fr; gap:2px; }
+  .opts li { display:flex; gap:6px; font-size:10.5pt; }
+  .opts b { min-width:16px; }
+  .opts.two { grid-template-columns:1fr 1fr; gap:2px 18px; }
+  .vf-hint { grid-column:2; color:var(--soft); font-size:9.5pt; margin-top:2px; }
+
+  .match { break-inside:avoid; page-break-inside:avoid; padding:6px 0 7px; border-bottom:1px dotted #bbb; }
+  .match .t { font-weight:600; margin-bottom:6px; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:0 22px; }
+  .col { margin:0; padding:0; list-style:none; }
+  .col li { display:flex; gap:6px; align-items:flex-start; padding:2px 0; font-size:10pt; }
+  .col.left li { align-items:center; }
+  .col .blank { flex:none; width:30px; height:20px; border:1.5px solid var(--rule); }
+  .col .num, .col .let { flex:none; width:18px; font-weight:700; }
+  .col h4 { margin:0 0 4px; font-size:9pt; color:var(--soft); text-transform:uppercase; letter-spacing:.06em; }
+
+  .key { margin-top:0; }
+  .key h2 { margin:0 0 4px; font-size:15pt; }
+  .key .k-sec { margin:12px 0 4px; font-size:10pt; font-weight:700; text-transform:uppercase; }
+  .key table { border-collapse:collapse; width:100%; font-size:9.5pt; }
+  .key td, .key th { border:1px solid #999; padding:2px 6px; text-align:left; vertical-align:top; line-height:1.25; }
+  .key th { background:#f0f0f3; font-size:9pt; }
+  .foot { margin-top:14px; font-size:8.5pt; color:var(--soft); text-align:center; }
+
+  @page { size: A4; margin: 0; }
+  @media print {
+    body { background:#fff; font-size:10.5pt; }
+    .bar { display:none; }
+    .sheet { margin:0; width:auto; min-height:0; box-shadow:none; padding:14mm 15mm; }
+    .sheet + .sheet { break-before:page; page-break-before:always; }
+    .no-print { display:none !important; }
+    .inst { background:#f4f4f6 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .key th { background:#f0f0f3 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <h1>Examen en papel <span style="margin-left:8px;padding:2px 8px;border-radius:999px;background:#fde68a;color:#78350f;font-size:11px;font-weight:800;letter-spacing:.08em;vertical-align:middle">BETA</span></h1>
+  <label>Versión <input type="text" id="seed" maxlength="6" spellcheck="false" aria-label="Código de versión"></label>
+  <button class="btn" id="btn-new" type="button">Generar otro examen</button>
+  <label><input type="checkbox" id="chk-key" checked> Incluir clave de respuestas al final</label>
+  <button class="btn primary" id="btn-print" type="button">Imprimir / Guardar como PDF</button>
+  <p class="hint">En el cuadro de impresión elige «Guardar como PDF» como destino, tamaño A4, márgenes «Ninguno» y desactiva «Encabezados y pies de página». El mismo código de versión siempre genera el mismo examen.</p>
+</div>
+
+<main id="out"></main>
+
+<script>
+(function () {
+  var N_MC = 11, N_VF = 6, N_MT = 3;      // 20 reactivos
+  var LET = 'ABCDEFGH';
+
+  function hash(str) { var h = 1779033703 ^ str.length; for (var i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; } return h >>> 0; }
+  function rng(seed) { var a = hash(seed); return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function newSeed() { var c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = ''; for (var i = 0; i < 5; i++) s += c[Math.floor(Math.random() * c.length)]; return s; }
+  function esc(s) { return String(s).replace(/[&<>]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]; }); }
+  function code(s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>'); }
+
+  function build(seed) {
+    var rand = rng(seed);
+    function shuffle(a) { var b = a.slice(); for (var i = b.length - 1; i > 0; i--) { var j = Math.floor(rand() * (i + 1)); var t = b[i]; b[i] = b[j]; b[j] = t; } return b; }
+    var topicOrder = shuffle(TOPICS.map(function (t) { return t.id; }));
+    var byType = function (ty) { return QUESTION_BANK.filter(function (q) { return q.type === ty; }); };
+
+    // relación de columnas: tres temas distintos
+    var mt = [], usedT = {};
+    shuffle(byType('match')).forEach(function (q) { if (mt.length < N_MT && !usedT[q.topic]) { usedT[q.topic] = 1; mt.push(q); } });
+
+    // verdadero/falso: mitad verdaderos, mitad falsos
+    var vfs = shuffle(byType('vf'));
+    var vf = vfs.filter(function (q) { return q.answer; }).slice(0, N_VF / 2).concat(vfs.filter(function (q) { return !q.answer; }).slice(0, N_VF / 2));
+    vf = shuffle(vf);
+
+    // opción múltiple: reparte por temas
+    var pools = {};
+    shuffle(byType('mc')).forEach(function (q) { (pools[q.topic] = pools[q.topic] || []).push(q); });
+    var mc = [];
+    while (mc.length < N_MC) {
+      var added = false;
+      topicOrder.forEach(function (tid) { if (mc.length < N_MC && pools[tid] && pools[tid].length) { mc.push(pools[tid].shift()); added = true; } });
+      if (!added) break;
+    }
+    mc = shuffle(mc).map(function (q) {
+      var idx = shuffle(q.options.map(function (_, i) { return i; }));
+      return { q: q, opts: idx.map(function (i) { return q.options[i]; }), ans: idx.indexOf(q.answerIndex) };
+    });
+    var mts = mt.map(function (q) {
+      var rights = shuffle(q.pairs.map(function (p) { return p.r; }));
+      var lefts = shuffle(q.pairs.map(function (p) { return p; }));
+      return { q: q, lefts: lefts, rights: rights, ans: lefts.map(function (p) { return rights.indexOf(p.r); }) };
+    });
+    return { mc: mc, vf: vf, mt: mts };
+  }
+
+  function render(seed, withKey) {
+    var E = build(seed), n = 0, html = '';
+    html += '<section class="sheet">';
+    html += '<div class="head"><div class="head-top"><div><h2>Examen final · Programación de dispositivos móviles</h2><p class="sub">Dart y Flutter · asincronía · estado · arquitectura · persistencia · REST/JSON · Node, Express y MySQL · errores y transacciones · sensores, pruebas y Git</p></div>' +
+      '<div class="ver">Versión<b>' + esc(seed) + '</b>20 reactivos</div></div>' +
+      '<div class="fields"><div>Nombre:</div><div>Fecha:</div><div>Grupo:</div><div>Calificación:</div></div>' +
+      '<div class="score"><span>I. Opción múltiple (' + E.mc.length + ')</span><span>II. Verdadero o falso (' + E.vf.length + ')</span><span>III. Relación de columnas (' + E.mt.length + ')</span><span>Total (20)</span><span class="box"></span><span class="box"></span><span class="box"></span><span class="box"></span></div></div>';
+    html += '<div class="inst"><b>Instrucciones</b><ul><li>Tiempo máximo: 2 horas. Escribe con pluma y de forma legible.</li><li>Cada reactivo vale lo mismo. En opción múltiple escribe en el recuadro la letra de la única respuesta correcta.</li><li>En relación de columnas, escribe en cada recuadro la letra de la descripción que corresponde al concepto. Cada letra se usa una sola vez.</li></ul></div>';
+
+    html += '<div class="sec"><h3>I. Opción múltiple</h3><span>Escribe la letra de la respuesta correcta</span></div>';
+    E.mc.forEach(function (it) {
+      n++;
+      html += '<div class="q"><div class="n">' + n + '.</div><div class="t">' + code(it.q.prompt) + '</div><div class="ans"><i></i><small>Letra</small></div><ul class="opts' + (Math.max.apply(null, it.opts.map(function (o) { return o.length; })) <= 44 ? ' two' : '') + '">' +
+        it.opts.map(function (o, i) { return '<li><b>' + LET[i] + ')</b><span>' + code(o) + '</span></li>'; }).join('') + '</ul></div>';
+    });
+
+    html += '<div class="sec"><h3>II. Verdadero o falso</h3><span>Escribe V si es verdadero o F si es falso</span></div>';
+    E.vf.forEach(function (q) {
+      n++;
+      html += '<div class="q"><div class="n">' + n + '.</div><div class="t">' + code(q.prompt) + '</div><div class="ans"><i></i><small>V / F</small></div></div>';
+    });
+
+    html += '<div class="sec"><h3>III. Relación de columnas</h3><span>Escribe la letra de la descripción en el recuadro</span></div>';
+    E.mt.forEach(function (m) {
+      n++;
+      html += '<div class="match"><div class="t">' + n + '. ' + code(m.q.prompt) + '</div><div class="cols">' +
+        '<ul class="col left"><h4>Concepto</h4>' + m.lefts.map(function (p, i) { return '<li><span class="blank"></span><span class="num">' + (i + 1) + '.</span><span>' + code(p.l) + '</span></li>'; }).join('') + '</ul>' +
+        '<ul class="col"><h4>Descripción</h4>' + m.rights.map(function (r, i) { return '<li><span class="let">' + LET[i] + ')</span><span>' + code(r) + '</span></li>'; }).join('') + '</ul></div></div>';
+    });
+    html += '</section>';
+
+    if (withKey) {
+      n = 0;
+      html += '<section class="sheet key"><h2>Clave de respuestas · Versión ' + esc(seed) + '</h2><p class="sub" style="color:#555;margin:0">Solo para quien califica.</p>';
+      html += '<div class="k-sec">I. Opción múltiple</div><table><tr><th style="width:36px">#</th><th style="width:48px">Letra</th><th>Respuesta correcta y justificación</th></tr>' +
+        E.mc.map(function (it) { n++; return '<tr><td>' + n + '</td><td><b>' + LET[it.ans] + '</b></td><td>' + code(it.opts[it.ans]) + '<br><span style="color:#555;font-size:8.5pt">' + code(it.q.explain) + '</span></td></tr>'; }).join('') + '</table>';
+      html += '<div class="k-sec">II. Verdadero o falso</div><table><tr><th style="width:36px">#</th><th style="width:48px">V / F</th><th>Justificación</th></tr>' +
+        E.vf.map(function (q) { n++; return '<tr><td>' + n + '</td><td><b>' + (q.answer ? 'V' : 'F') + '</b></td><td>' + code(q.explain) + '</td></tr>'; }).join('') + '</table>';
+      html += '<div class="k-sec">III. Relación de columnas</div><table><tr><th style="width:36px">#</th><th>Respuestas (concepto → letra)</th></tr>' +
+        E.mt.map(function (m) { n++; return '<tr><td>' + n + '</td><td>' + m.lefts.map(function (p, i) { return (i + 1) + ' → <b>' + LET[m.ans[i]] + '</b>'; }).join(' &nbsp; ') + '</td></tr>'; }).join('') + '</table>';
+      html += '</section>';
+    }
+    document.getElementById('out').innerHTML = html;
+    document.title = 'Examen ' + seed + ' · Programación de dispositivos móviles';
+  }
+
+  var seedInput = document.getElementById('seed'), chk = document.getElementById('chk-key');
+  function go(seed) {
+    seed = (seed || '').toUpperCase().replace(/[^A-Z0-9]/g, '') || newSeed();
+    seedInput.value = seed;
+    try { history.replaceState(null, '', '?v=' + seed); } catch (e) {}
+    render(seed, chk.checked);
+  }
+  document.getElementById('btn-new').onclick = function () { go(newSeed()); };
+  document.getElementById('btn-print').onclick = function () { window.print(); };
+  seedInput.onchange = function () { go(seedInput.value); };
+  chk.onchange = function () { go(seedInput.value); };
+  var q = /[?&]v=([A-Za-z0-9]+)/.exec(location.search);
+  go(q ? q[1] : '');
+})();
+</script>
+</body>
+</html>
