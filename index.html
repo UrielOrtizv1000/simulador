@@ -107,14 +107,20 @@
 <main style="max-width:1240px;margin:0 auto;padding:16px 40px 64px;display:flex;flex-direction:column;gap:20px">
   <div style="height:10px;border-radius:999px;background:#efebf5;overflow:hidden"><div style="height:10px;border-radius:999px;background:#7c3aed;width:{{ progressPct }};transition:width .3s"></div></div>
   <div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start">
-  <aside style="flex:0 0 260px;display:flex;flex-direction:column;gap:18px;padding:24px;border-radius:28px;background:#f7f5fb">
-    <div>
-      <div style="font-size:13px;font-weight:600;color:#6e6880">Preguntas</div>
-      <div style="font-size:28px;font-weight:900;letter-spacing:-.03em">{{ answeredLabel }}</div>
+  <aside style="flex:{{ asideFlex }};display:flex;flex-direction:column;gap:18px;padding:{{ asidePad }};border-radius:28px;background:#f7f5fb">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+      <div>
+        <div style="font-size:13px;font-weight:600;color:#6e6880">Preguntas</div>
+        <div style="font-size:{{ asideNum }};font-weight:900;letter-spacing:-.03em">{{ answeredLabel }}</div>
+      </div>
+      <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+        <button style="padding:10px 16px;border-radius:999px;border:0;background:#ffffff;color:#1a1026;font-size:14px;font-weight:700;cursor:pointer" style-hover="background:#f3edff" onClick="{{ toggleMap }}" aria-expanded="{{ mapOpen }}">{{ mapLabel }}</button>
+      </sc-if>
     </div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+    <sc-if value="{{ showMap }}" hint-placeholder-val="{{ true }}">
+    <div style="display:grid;grid-template-columns:repeat({{ mapCols }},1fr);gap:{{ mapGap }}">
       <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="8">
-        <button style="position:relative;height:48px;border-radius:14px;font-weight:800;font-size:15px;cursor:pointer;background:{{ n.bg }};color:{{ n.fg }};border:2px solid {{ n.bd }};padding:0" onClick="{{ n.go }}">
+        <button style="position:relative;height:{{ mapBtnH }};border-radius:14px;font-weight:800;font-size:15px;cursor:pointer;background:{{ n.bg }};color:{{ n.fg }};border:2px solid {{ n.bd }};padding:0" onClick="{{ n.go }}">
           {{ n.label }}
           <sc-if value="{{ n.flag }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-4px;right:-4px;width:12px;height:12px;border-radius:999px;background:#3b1d6e;border:2px solid #f7f5fb"></span></sc-if>
         </button>
@@ -126,6 +132,7 @@
       <div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:999px;background:#3b1d6e"></span>Marcada para revisar</div>
       <div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;border-radius:4px;background:#ffffff;border:1px solid #dcd6e6"></span>Sin responder</div>
     </div>
+    </sc-if>
   </aside>
 
   <section style="flex:1 1 520px;min-width:0;display:flex;flex-direction:column;gap:24px;padding:32px;border-radius:32px;background:#ffffff;border:1px solid #ebe7f2;box-shadow:0 1px 2px rgba(26,16,38,.04),0 12px 32px rgba(26,16,38,.06)">
@@ -161,29 +168,35 @@
     </sc-if>
     <sc-if value="{{ isMatch }}" hint-placeholder-val="{{ false }}">
       <div style="display:flex;flex-direction:column;gap:14px">
-        <div style="font-size:15px;font-weight:600;color:#7c3aed">Arrastra cada descripción al concepto que le corresponde. En pantallas táctiles, toca una descripción y luego el concepto.</div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;align-items:start">
-          <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="font-size:15px;font-weight:600;color:#7c3aed">{{ mHelp }}</div>
+        <sc-if value="{{ showSel }}" hint-placeholder-val="{{ false }}">
+          <div style="position:sticky;top:8px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:18px;background:#1a1026;color:#ffffff;font-size:15px;font-weight:600;box-shadow:0 8px 24px rgba(26,16,38,.3)">
+            <span>Toca el concepto para: «{{ selLabel }}»</span>
+            <button style="flex:none;padding:8px 14px;border-radius:999px;border:0;background:#ffffff;color:#1a1026;font-size:14px;font-weight:700;cursor:pointer" onClick="{{ clearSel }}">Cancelar</button>
+          </div>
+        </sc-if>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:{{ mGap }};align-items:start">
+          <div style="display:flex;flex-direction:column;gap:{{ mRowGap }};order:{{ conceptOrder }}">
             <div style="font-size:13px;font-weight:600;color:#6e6880">Conceptos</div>
             <sc-for list="{{ rows }}" as="m" hint-placeholder-count="8">
-              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:20px;background:#f7f5fb">
-                <div style="flex:1 1 110px;font-size:16px;font-weight:700;cursor:{{ m.cursor }}" onClick="{{ m.place }}">{{ m.left }}</div>
-                <div style="flex:2 1 200px;display:flex;flex-direction:column;gap:6px;min-width:0">
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:{{ mRowPad }};border-radius:20px;background:#f7f5fb">
+                <div style="flex:{{ mLabelFlex }};font-size:{{ mLabelFs }};font-weight:700;cursor:{{ m.cursor }}" onClick="{{ m.place }}">{{ m.left }}</div>
+                <div style="flex:{{ mSlotFlex }};display:flex;flex-direction:column;gap:6px;min-width:0">
                   <sc-if value="{{ m.empty }}" hint-placeholder-val="{{ true }}">
-                    <div style="min-height:46px;display:flex;align-items:center;padding:8px 14px;border-radius:14px;border:2px dashed #cbc3d9;background:#ffffff;color:#6e6880;font-size:14px;font-weight:500;cursor:{{ m.cursor }}" style-hover="border-color:#7c3aed" onDragOver="{{ m.over }}" onDrop="{{ m.drop }}" onClick="{{ m.place }}">Suelta aquí</div>
+                    <div style="min-height:{{ mSlotMin }};display:flex;align-items:center;padding:8px 14px;border-radius:14px;border:2px dashed #cbc3d9;background:#ffffff;color:#6e6880;font-size:{{ mSlotFs }};font-weight:500;cursor:{{ m.cursor }}" style-hover="border-color:#7c3aed" onDragOver="{{ m.over }}" onDrop="{{ m.drop }}" onClick="{{ m.place }}">{{ mSlotText }}</div>
                   </sc-if>
                   <sc-if value="{{ m.filled }}" hint-placeholder-val="{{ false }}">
-                    <button draggable="{{ m.canDrag }}" style="min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:8px 14px;border-radius:14px;border:2px solid {{ m.bd }};background:{{ m.bg }};color:{{ m.fg }};font-size:14px;font-weight:500;cursor:{{ m.chipCursor }}" onDragStart="{{ m.dragStart }}" onDragOver="{{ m.over }}" onDrop="{{ m.drop }}" onClick="{{ m.chipClick }}"><span>{{ m.label }}</span><span style="font-size:12px;font-weight:700;white-space:nowrap">{{ m.note }}</span></button>
+                    <button draggable="{{ m.canDrag }}" style="min-height:{{ mSlotMin }};display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:8px 14px;border-radius:14px;border:2px solid {{ m.bd }};background:{{ m.bg }};color:{{ m.fg }};font-size:{{ mSlotFs }};font-weight:500;cursor:{{ m.chipCursor }}" onDragStart="{{ m.dragStart }}" onDragOver="{{ m.over }}" onDrop="{{ m.drop }}" onClick="{{ m.chipClick }}"><span>{{ m.label }}</span><span style="font-size:12px;font-weight:700;white-space:nowrap">{{ m.note }}</span></button>
                   </sc-if>
-                  <sc-if value="{{ m.hasFix }}" hint-placeholder-val="{{ false }}"><div style="font-size:13px;font-weight:600;color:#3b1d6e">Correcta: {{ m.fix }}</div></sc-if>
+                  <sc-if value="{{ m.hasFix }}" hint-placeholder-val="{{ false }}"><div style="font-size:{{ mFixFs }};font-weight:600;color:#3b1d6e">Correcta: {{ m.fix }}</div></sc-if>
                 </div>
               </div>
             </sc-for>
           </div>
-          <div style="display:flex;flex-direction:column;gap:8px" onDragOver="{{ poolOver }}" onDrop="{{ poolDrop }}">
+          <div style="display:flex;flex-direction:column;gap:{{ mRowGap }};order:{{ poolOrder }}" onDragOver="{{ poolOver }}" onDrop="{{ poolDrop }}">
             <div style="font-size:13px;font-weight:600;color:#6e6880">Descripciones</div>
             <sc-for list="{{ pool }}" as="p" hint-placeholder-count="8">
-              <button draggable="true" style="text-align:left;padding:10px 16px;border-radius:16px;border:2px solid {{ p.bd }};background:{{ p.bg }};color:#1a1026;font-size:14px;font-weight:500;cursor:grab" style-hover="border-color:#7c3aed" onDragStart="{{ p.dragStart }}" onClick="{{ p.onClick }}">{{ p.label }}</button>
+              <button draggable="true" style="text-align:left;padding:{{ mChipPad }};border-radius:16px;border:2px solid {{ p.bd }};background:{{ p.bg }};color:#1a1026;font-size:{{ mChipFs }};font-weight:500;cursor:grab" style-hover="border-color:#7c3aed" onDragStart="{{ p.dragStart }}" onClick="{{ p.onClick }}">{{ p.label }}</button>
             </sc-for>
             <sc-if value="{{ poolEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:14px 16px;border-radius:16px;border:2px dashed #cbc3d9;font-size:14px;font-weight:500;color:#6e6880">{{ poolEmptyText }}</div></sc-if>
           </div>
@@ -463,13 +476,17 @@ const smooth = pts => {
 };
 
 class Component extends DCLogic {
-  state = { screen: 'home', examId: null, qs: [], msel: null, cur: 0, answers: {}, checked: {}, flagged: {}, times: {}, timeLeft: 0, confirm: false, last: null, results: this.load() };
+  state = { screen: 'home', examId: null, qs: [], msel: null, mapOpen: false, mobile: window.matchMedia('(max-width: 768px)').matches, cur: 0, answers: {}, checked: {}, flagged: {}, times: {}, timeLeft: 0, confirm: false, last: null, results: this.load() };
   load() {
     try { const v = localStorage.getItem(KEY); if (v) return JSON.parse(v); } catch (e) {}
     return SEED;
   }
   save(results) { try { localStorage.setItem(KEY, JSON.stringify(results)); } catch (e) {} }
   componentDidMount() {
+    // En móvil el mapa de preguntas va reducido y contraído, para que la pregunta quede arriba.
+    this.mq = window.matchMedia('(max-width: 768px)');
+    this.onMq = e => this.setState({ mobile: e.matches, mapOpen: false });
+    this.mq.addEventListener('change', this.onMq);
     this.iv = setInterval(() => {
       const s = this.state;
       if (s.screen !== 'exam' || s.confirm) return;
@@ -477,11 +494,11 @@ class Component extends DCLogic {
       this.setState(st => ({ timeLeft: st.timeLeft - 1, times: { ...st.times, [st.cur]: (st.times[st.cur] || 0) + 1 } }));
     }, 1000);
   }
-  componentWillUnmount() { clearInterval(this.iv); }
+  componentWillUnmount() { clearInterval(this.iv); if (this.mq) this.mq.removeEventListener('change', this.onMq); }
   exam() { return EXAMS.find(e => e.id === this.state.examId); }
   start(id) {
     const ex = EXAMS.find(e => e.id === id);
-    this.setState({ screen: 'exam', examId: id, qs: ex.build(), cur: 0, answers: {}, checked: {}, flagged: {}, times: {}, timeLeft: ex.min * 60, confirm: false });
+    this.setState({ screen: 'exam', examId: id, qs: ex.build(), mapOpen: false, cur: 0, answers: {}, checked: {}, flagged: {}, times: {}, timeLeft: ex.min * 60, confirm: false });
     window.scrollTo(0, 0);
   }
   pick(i) {
@@ -545,6 +562,10 @@ class Component extends DCLogic {
       const ok = chk && isRight(q, a);
       const low = s.timeLeft < 60;
       Object.assign(base, {
+        isMobile: s.mobile, mapOpen: s.mobile && s.mapOpen, showMap: !s.mobile || s.mapOpen,
+        mapLabel: s.mapOpen ? 'Ocultar mapa' : 'Ver mapa', toggleMap: () => this.setState({ mapOpen: !s.mapOpen }),
+        asideFlex: s.mobile ? '1 1 100%' : '0 0 260px', asidePad: s.mobile ? '14px 18px' : '24px', asideNum: s.mobile ? '22px' : '28px',
+        mapCols: s.mobile ? 8 : 4, mapGap: s.mobile ? '6px' : '8px', mapBtnH: s.mobile ? '38px' : '48px',
         exam: ex, q, qNum: s.cur + 1, qTotal: qs.length, qTypeLabel: TYPE_LABEL[q.type],
         isOptions: q.type !== 'short' && q.type !== 'match', isMatch: q.type === 'match', isMulti: q.type === 'multi', notMulti: q.type !== 'multi', isShort: q.type === 'short', chk,
         timerLabel: fmt(s.timeLeft), timerBg: low ? PINK : INK, timerFg: '#ffffff',
@@ -566,7 +587,16 @@ class Component extends DCLogic {
           return { ...v, ...circ, isLetter: !multi, isCircle: multi, label: o, letter: 'ABCDEF'[i], cursor: chk ? 'default' : 'pointer', onClick: () => this.pick(i) };
         }),
         ...(() => {
-          if (q.type !== 'match') return { rows: [], pool: [], poolEmpty: false, poolEmptyText: '', poolOver: () => {}, poolDrop: () => {} };
+          const mb = s.mobile;
+          const sizes = {
+            mGap: mb ? '16px' : '20px', mRowGap: mb ? '10px' : '8px', conceptOrder: mb ? 2 : 0, poolOrder: mb ? 1 : 0,
+            mRowPad: mb ? '14px' : '10px 12px 10px 16px', mLabelFlex: mb ? '1 1 100%' : '1 1 110px', mLabelFs: mb ? '18px' : '16px',
+            mSlotFlex: mb ? '1 1 100%' : '2 1 200px', mSlotMin: mb ? '58px' : '46px', mSlotFs: mb ? '16px' : '14px', mFixFs: mb ? '14px' : '13px',
+            mChipPad: mb ? '14px 16px' : '10px 16px', mChipFs: mb ? '16px' : '14px',
+            mSlotText: mb ? 'Toca para colocar aquí' : 'Suelta aquí',
+            mHelp: mb ? 'Toca una descripción y luego el concepto que le corresponde.' : 'Arrastra cada descripción al concepto que le corresponde. En pantallas táctiles, toca una descripción y luego el concepto.'
+          };
+          if (q.type !== 'match') return { ...sizes, rows: [], pool: [], showSel: false, selLabel: '', clearSel: () => {}, poolEmpty: false, poolEmptyText: '', poolOver: () => {}, poolDrop: () => {} };
           const ma = a || {}, used = Object.keys(ma).map(k => ma[k]);
           const msel = s.msel && s.msel.q === s.cur ? s.msel.ci : -1;
           const getCi = ev => parseInt(ev.dataTransfer.getData('text/plain'), 10);
@@ -588,7 +618,7 @@ class Component extends DCLogic {
           const pool = chk ? [] : q.choices.map((label, ci) => ({ label, ci })).filter(c => !used.includes(c.ci)).map(c => ({
             label: c.label, bg: msel === c.ci ? '#f3edff' : '#ffffff', bd: msel === c.ci ? INDIGO : '#e2dcec',
             dragStart: drag(c.ci), onClick: () => this.selectChoice(c.ci) }));
-          return { rows, pool, poolEmpty: !chk && !pool.length,
+          return { ...sizes, rows, pool, showSel: !chk && mb && msel >= 0, selLabel: msel >= 0 ? q.choices[msel] : '', clearSel: () => this.setState({ msel: null }), poolEmpty: !chk && !pool.length,
             poolEmptyText: 'Colocaste todas las descripciones. Toca o arrastra una de vuelta aquí para quitarla.',
             poolOver: ev => { if (!chk) ev.preventDefault(); },
             poolDrop: ev => { ev.preventDefault(); const c = getCi(ev); if (!isNaN(c)) this.removeChoice(c); } };
