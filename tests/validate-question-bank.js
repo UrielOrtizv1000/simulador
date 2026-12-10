@@ -16,7 +16,7 @@ for(const q of QUESTION_BANK){
  counts.set(q.topic,counts.get(q.topic)+1);types[q.type]=(types[q.type]||0)+1;
  if(q.type==='mc'){assert(q.options.length===4,`${q.id}: 4 opciones`);assert(new Set(q.options).size===4,`${q.id}: opciones duplicadas`);assert(Number.isInteger(q.answerIndex)&&q.answerIndex>=0&&q.answerIndex<4,`${q.id}: answerIndex`);}
  else if(q.type==='vf')assert(typeof q.answer==='boolean',`${q.id}: V/F`);
- else if(q.type==='match'){assert(Array.isArray(q.pairs)&&q.pairs.length>=4,`${q.id}: pares`);assert(new Set(q.pairs.map(p=>p.r)).size===q.pairs.length,`${q.id}: respuestas duplicadas`);}
+ else if(q.type==='match'){assert(Array.isArray(q.pairs)&&q.pairs.length===8,`${q.id}: deben ser 8 pares`);assert(new Set(q.pairs.map(p=>p.r)).size===q.pairs.length,`${q.id}: respuestas duplicadas`);}
  else assert(false,`${q.id}: tipo no usado en esta edición`);
 }
 for(const [topic,n] of counts)assert(n>=5,`${topic}: muy pocas preguntas (${n})`);
