@@ -25,7 +25,7 @@ assert(!/\bMODI\b|transbordo|Snort|Nmap/.test(source),'Todavía existe contenido
 assert(!/matr[ií]cula|Equipo \d/i.test(source),'El banco no debe incluir datos de alumnos ni equipos');
 const index=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 assert(index.includes('Programación de dispositivos móviles'),'Título de portada desactualizado');
-assert(index.includes('js/preguntas.js?v=flutter-4'),'Clave de caché del banco desactualizada');
+assert(index.includes('js/preguntas.js?v=flutter-5'),'Clave de caché del banco desactualizada');
 assert(index.includes('src="./support.js"'),'Falta el runtime del diseño (support.js)');
 assert(index.includes('vendor/react.production.min.js')&&index.includes('vendor/react-dom.production.min.js'),'React debe cargarse desde vendor/ (sin CDN)');
 assert(!/unpkg\.com|cdn\.jsdelivr/.test(index),'El HTML no debe depender de un CDN de scripts');
