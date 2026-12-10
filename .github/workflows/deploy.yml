@@ -32,7 +32,8 @@ jobs:
         run: |
           mkdir -p dist
           cp index.html dist/
-          cp -r css js dist/
+          cp support.js dist/
+          cp -r js vendor dist/
 
       - name: Upload site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
