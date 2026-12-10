@@ -5,7 +5,7 @@ const {TOPICS,QUESTION_BANK}=context;function assert(ok,msg){if(!ok)throw new Er
 const EXPECTED_TOPICS=['dart','async','estado','arq','persist','rest','stack','errores','otros'];
 assert(Array.isArray(TOPICS)&&TOPICS.length===EXPECTED_TOPICS.length,`Se esperaban ${EXPECTED_TOPICS.length} temas`);
 assert(TOPICS.every((t,i)=>t.id===EXPECTED_TOPICS[i]&&t.name&&t.short&&t.color),'Temas inesperados');
-assert(Array.isArray(QUESTION_BANK)&&QUESTION_BANK.length===54,'Se esperaban 54 preguntas');
+assert(Array.isArray(QUESTION_BANK)&&QUESTION_BANK.length===74,'Se esperaban 74 preguntas');
 const topicIds=new Set(TOPICS.map(t=>t.id)),ids=new Set(),counts=new Map(TOPICS.map(t=>[t.id,0])),types={};
 const supported=new Set(['mc','vf','fill','match','connect','diagram','open','vf_group','fill_group']);
 assert(topicIds.size===TOPICS.length,'IDs de tema duplicados');
@@ -25,7 +25,32 @@ assert(!/\bMODI\b|transbordo|Snort|Nmap/.test(source),'Todavía existe contenido
 assert(!/matr[ií]cula|Equipo \d/i.test(source),'El banco no debe incluir datos de alumnos ni equipos');
 const index=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 assert(index.includes('Programación de dispositivos móviles'),'Título de portada desactualizado');
-assert(index.includes('flutter-3'),'Clave de caché del banco desactualizada');
-assert(index.includes('>54</span>')&&index.includes('120:00')&&index.includes('>9</span>'),'Totales de portada desactualizados');
-assert(index.includes('Pregunta 1 / 54'),'Contador inicial desactualizado');
+assert(index.includes('flutter-4'),'Clave de caché del banco desactualizada');
+assert(index.includes('>74</span>')&&index.includes('120:00')&&index.includes('>9</span>'),'Totales de portada desactualizados');
+assert(index.includes('Pregunta 1 / 74'),'Contador inicial desactualizado');
+
+// Cobertura del temario oficial del examen final: cada punto debe tener al menos 4 reactivos.
+const SYLLABUS={
+ 'Dart y Flutter':['dart01','dart02','dart03','dart04','dart05','dart06'],
+ 'Programación asíncrona: Future, async, await y Stream':['async01','async02','async03','async04','async05','async06'],
+ 'Ciclo de vida de los widgets y manejo de estados':['estado01','estado02','estado03','estado04','estado05','estado06'],
+ 'Arquitectura de software y separación de responsabilidades':['arq01','arq02','arq03','arq04','arq05','arq06'],
+ 'Persistencia local con SharedPreferences y SQLite':['persist01','persist02','persist06','persist07','persist08','persist09','persist10'],
+ 'Consumo de API REST y métodos HTTP':['rest01','rest02','rest03','rest07'],
+ 'Serialización y deserialización de JSON':['rest04','rest05','rest08','rest09'],
+ 'Comunicación entre Flutter, Node.js, Express y MySQL':['stack01','stack05','stack06','stack07'],
+ 'Conectividad multiplataforma y CORS':['stack02','stack03','stack04','stack08','stack09'],
+ 'Manejo de errores y excepciones':['errores01','errores02','errores05','errores07'],
+ 'Concurrencia, transacciones e integridad de datos':['errores03','errores04','errores06','errores08','errores09','errores10'],
+ 'Uso de sensores y recursos del dispositivo':['otros01','otros02','otros07','otros08'],
+ 'Pruebas de software y control de versiones con Git':['otros03','otros04','otros05','otros06','otros09','otros10','otros11','otros12']
+};
+assert(Object.keys(SYLLABUS).length===13,'El temario debe tener 13 puntos');
+for(const [item,list] of Object.entries(SYLLABUS)){
+ assert(list.length>=4,`Temario con pocos reactivos: ${item}`);
+ for(const id of list)assert(ids.has(id),`Reactivo inexistente en el temario (${item}): ${id}`);
+}
+// El examen real mezcla opción múltiple, relación de columnas y verdadero o falso (solo esos tipos).
+assert(types.mc>=20&&types.vf>=10&&types.match>=8,'Faltan reactivos de algún formato del examen');
+assert(Object.keys(types).every(t=>['mc','vf','match'].includes(t)),'Solo se permiten opción múltiple, V/F y relación de columnas');
 console.log(`Validated ${QUESTION_BANK.length} questions across ${TOPICS.length} topics.`,types,Object.fromEntries(counts));

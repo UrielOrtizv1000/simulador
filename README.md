@@ -8,7 +8,7 @@ The project is a static web application built with HTML, CSS, and JavaScript. It
 
 The current edition covers **Programación de Dispositivos Móviles** (Flutter): the syllabus announced for the final exam and the course practices (Formulario de Registro, TechLoan, nexasoft_incidencias and the SQLite task manager).
 
-It contains **54 questions across nine topics**:
+It contains **74 questions across nine topics**:
 
 1. Dart and Flutter widgets
 2. Asynchronous programming: Future, async/await and Stream
@@ -20,7 +20,7 @@ It contains **54 questions across nine topics**:
 8. Errors, concurrency, transactions and data integrity
 9. Sensors, testing and version control
 
-The bank has 37 multiple-choice, 11 true-or-false and 6 matching questions, mirroring the real exam formats. The timer is **120 minutes**, as in the real exam (20 questions), so the bank allows several practice rounds.
+The bank has 48 multiple-choice, 16 true-or-false and 10 matching questions, mirroring the real exam formats. The timer is **120 minutes**, as in the real exam (20 questions), so the bank allows several practice rounds. The validator checks that each of the 13 syllabus items has at least four questions.
 
 > The active subject changes over time. This README describes the simulator as a reusable project and documents the exam currently loaded in `js/preguntas.js`.
 
