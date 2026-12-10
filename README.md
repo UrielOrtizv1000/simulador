@@ -34,46 +34,41 @@ The bank has 48 multiple-choice, 16 true-or-false and 10 matching questions, mir
 
 ## Features
 
-- 120-minute timer
-- Immediate feedback after each answer
+- Two exams from the same bank: a 20-question mock exam (two questions per topic plus two random ones, like the real final) and the full 74-question bank
+- 120-minute timer, with the exam ending automatically at zero
+- Multiple choice, true/false and column-matching questions; options are shuffled on every attempt
+- Immediate feedback after each answer, questions can be flagged for review
 - Question map with free navigation
-- Results dashboard: donut of correct/partial/incorrect/blank, score by topic against a 70 % target, time per question, and attempt history (stored in the browser's localStorage)
-- Final score and breakdown by topic
-- Retry mode containing only missed questions
-- Randomized question and option order
-- Responsive light and dark interface
+- Results with score ring, accuracy by topic, topic radar, time per question and attempt history (stored in the browser's localStorage)
 
 ## Running locally
 
-No installation is required. Open `index.html` directly in a browser.
-
-A local static server can also be used:
+A static server is required because the page loads scripts from several files:
 
 ```bash
 python -m http.server 8080
 ```
 
-Then open `http://localhost:8080`.
-
-The simulator uses system fonts and charts drawn as inline SVG, so it works fully offline.
+Then open `http://localhost:8080`. Everything is served from the repository (React is vendored in `vendor/`), so it works on GitHub Pages without any other service. Only the Hanken Grotesk font is loaded from Google Fonts and falls back to the system font if unavailable.
 
 ## Project structure
 
 ```text
 simulador/
-├── index.html          # Start, exam, and results screens
-├── css/
-│   └── estilos.css     # Existing visual design and responsive layout
+├── index.html          # Design (templates + logic) and wiring to the question bank
+├── support.js          # Runtime for the design's <x-dc> templates (unmodified)
+├── vendor/             # React 18.3.1 UMD builds, so no CDN is needed
 ├── js/
-│   ├── preguntas.js    # Active topics and question bank
-│   └── app.js          # Rendering, grading, timer, and retry logic
+│   └── preguntas.js    # Active topics and question bank
+├── tests/
+│   └── validate-question-bank.js
 ├── .github/
 │   └── workflows/
 │       └── deploy.yml  # GitHub Pages deployment
 └── README.md
 ```
 
-The question content is isolated in `js/preguntas.js`. Replacing an exam does not require changing the interface or grading engine as long as the existing question schemas are used.
+The visual design comes from the "Plataforma de exámenes con gráficos" project and lives in `index.html`. `support.js` is its generated runtime and must not be edited by hand. The question content is isolated in `js/preguntas.js`.
 
 ## Updating the current exam
 
@@ -81,20 +76,12 @@ Each question must have:
 
 - a unique `id`;
 - a valid `topic` from `TOPICS`;
-- a supported `type`;
-- a prompt and its answer or model answer;
+- a supported type: `mc`, `vf` or `match` (the only ones the interface renders);
+- a prompt and its answer;
 - feedback explaining the answer;
 - a `source` object identifying the source file and section.
 
-Supported types are `mc`, `vf`, `vf_group`, `fill`, `fill_group`, `match`, `connect`, `diagram`, and `open`.
-
-When changing subjects:
-
-1. Replace `TOPICS` and `QUESTION_BANK` in `js/preguntas.js`.
-2. Keep every question grounded in the selected study material.
-3. Update the **Current exam** section of this README.
-4. Update the textual exam description and static totals in `index.html`.
-5. Do not alter `css/estilos.css` unless a separate visual change is explicitly requested.
+When the bank changes, bump the `?v=` query string on `js/preguntas.js` in `index.html` and the matching key in `tests/validate-question-bank.js`, then run `node tests/validate-question-bank.js`. The validator also checks that each of the 13 syllabus items keeps at least four questions.
 
 ## Privacy and storage
 
