@@ -1051,7 +1051,7 @@ function restart(){
 // ---------- arranque ----------
 renderTopicChips();
 renderHistoryChart(document.getElementById('hist-start-body'), true);
-if(window.matchMedia && window.matchMedia('(min-width:981px)').matches) document.getElementById('palette-toggle').setAttribute('aria-expanded','true');
+if(window.matchMedia && window.matchMedia('(min-width:1181px)').matches) document.getElementById('palette-toggle').setAttribute('aria-expanded','true');
 showScreen('start');
 
 })();
