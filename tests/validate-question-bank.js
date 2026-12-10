@@ -25,7 +25,7 @@ assert(!/\bMODI\b|transbordo|Snort|Nmap/.test(source),'Todavía existe contenido
 assert(!/matr[ií]cula|Equipo \d/i.test(source),'El banco no debe incluir datos de alumnos ni equipos');
 const index=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 assert(index.includes('Programación de dispositivos móviles'),'Título de portada desactualizado');
-assert(index.includes('flutter-2'),'Clave de caché del banco desactualizada');
+assert(index.includes('flutter-3'),'Clave de caché del banco desactualizada');
 assert(index.includes('>54</span>')&&index.includes('120:00')&&index.includes('>9</span>'),'Totales de portada desactualizados');
 assert(index.includes('Pregunta 1 / 54'),'Contador inicial desactualizado');
 console.log(`Validated ${QUESTION_BANK.length} questions across ${TOPICS.length} topics.`,types,Object.fromEntries(counts));
