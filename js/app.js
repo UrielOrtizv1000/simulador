@@ -862,6 +862,70 @@ function renderHistoryChart(wrap, withClear){
   }
 }
 
+
+// Barras horizontales genéricas: [{label, pct, detail}] con banda de color y meta del 70 %.
+function renderBandBars(wrap, rows){
+  wrap.innerHTML='';
+  rows.forEach(function(r){
+    wrap.appendChild(el('div',{class:'bar-row'},[
+      el('div',{class:'bar-top'},[ el('span',{text:r.label}), el('span',{class:'pct'},[ document.createTextNode(r.pct+'%'), el('span',{class:'cnt', text:r.detail}) ]) ]),
+      el('div',{class:'bar-track', role:'img', 'aria-label':r.label+': '+r.pct+' por ciento'},[
+        el('div',{class:'bar-fill', style:'width:'+r.pct+'%; background:'+bandColor(r.pct)+';'}),
+        el('span',{class:'bar-target', style:'left:70%'})
+      ])
+    ]));
+  });
+}
+
+// Aciertos por tipo de pregunta (opción múltiple, verdadero/falso, relacionar...).
+function renderTypeChart(wrap){
+  var names = {mc:'Opción múltiple', vf:'Verdadero / Falso', match:'Relacionar columnas', fill:'Completar', vf_group:'V / F por incisos', fill_group:'Completar por incisos', connect:'Conectar', diagram:'Diagrama', open:'Abiertas'};
+  var acc = {}, order = [];
+  ALL_IDS.forEach(function(id){
+    var t = state.qById[id].type;
+    if(!acc[t]){ acc[t]={sum:0,n:0,ok:0}; order.push(t); }
+    acc[t].n++; acc[t].sum += questionScore(state.qById[id], state.answers[id]).score;
+    if(getStatus(id)==='correct') acc[t].ok++;
+  });
+  renderBandBars(wrap, order.map(function(t){ return {label:names[t]||t, pct:Math.round(acc[t].sum/acc[t].n*100), detail:acc[t].ok+'/'+acc[t].n}; }));
+  wrap.appendChild(el('div',{class:'chart-key'},[ el('span',{text:'La marca vertical indica la meta del 70 %.'}) ]));
+}
+
+// Aciertos acumulados: % de correctas sobre las preguntas vistas hasta cada posición.
+function renderCumulativeChart(wrap){
+  wrap.innerHTML='';
+  var ids = state.order, n = ids.length;
+  if(state.mode!=='exam' || !n){ wrap.appendChild(el('div',{class:'chart-empty', text:'Disponible tras un examen completo.'})); return; }
+  var W=520, H=190, L=34, R=10, T=10, B=26, iw=W-L-R, ih=H-T-B, ok=0, pts=[];
+  ids.forEach(function(id,i){ if(getStatus(id)==='correct') ok++; pts.push({x:L+iw*(n===1?0.5:i/(n-1)), y:T+ih-ih*(ok/(i+1)), v:Math.round(ok/(i+1)*100), i:i}); });
+  var svg = sv('svg',{class:'chart', viewBox:'0 0 '+W+' '+H, role:'img', 'aria-label':'Porcentaje de aciertos acumulado durante el examen. Final '+pts[n-1].v+' por ciento.'});
+  [0,50,100].forEach(function(v){ var y=T+ih-ih*v/100; svg.appendChild(sv('line',{class:v===0?'axis':'grid', x1:L, x2:W-R, y1:y, y2:y})); svg.appendChild(sv('text',{x:L-6, y:y+4, 'text-anchor':'end', text:v+'%'})); });
+  var ty=T+ih-ih*0.7; svg.appendChild(sv('line',{class:'avg', x1:L, x2:W-R, y1:ty, y2:ty}));
+  svg.appendChild(sv('path',{class:'area', d:'M'+pts[0].x+' '+(T+ih)+' '+pts.map(function(p){return 'L'+p.x+' '+p.y;}).join(' ')+' L'+pts[n-1].x+' '+(T+ih)+' Z'}));
+  svg.appendChild(sv('polyline',{class:'line', points:pts.map(function(p){return p.x+','+p.y;}).join(' ')}));
+  svg.appendChild(sv('circle',{class:'pt last', cx:pts[n-1].x, cy:pts[n-1].y, r:4},[ sv('title',{text:'Final: '+pts[n-1].v+'%'}) ]));
+  svg.appendChild(sv('text',{x:L, y:H-8, text:'1'})); svg.appendChild(sv('text',{x:W-R, y:H-8, 'text-anchor':'end', text:String(n)})); svg.appendChild(sv('text',{x:(L+W-R)/2, y:H-8, 'text-anchor':'middle', text:'Pregunta'}));
+  wrap.appendChild(svg);
+  wrap.appendChild(el('div',{class:'stat-line'},[ el('span',{},[ document.createTextNode('Al final '), el('b',{text:pts[n-1].v+'%'}) ]), el('span',{},[ document.createTextNode('A la mitad '), el('b',{text:pts[Math.floor(n/2)-1>=0?Math.floor(n/2)-1:0].v+'%'}) ]) ]));
+}
+
+// Tiempo medio por tema (segundos por pregunta), con barras proporcionales al tema más lento.
+function renderTopicTime(wrap){
+  wrap.innerHTML='';
+  var rows = TOPICS.map(function(t){
+    var ids = ALL_IDS.filter(function(id){ return state.qById[id].topic===t.id; });
+    var sum = ids.reduce(function(a,id){ return a+(state.qTime[id]||0); },0);
+    return {t:t, avg: ids.length? sum/ids.length : 0};
+  });
+  var max = Math.max.apply(null, rows.map(function(r){return r.avg;})) || 1;
+  rows.forEach(function(r){
+    wrap.appendChild(el('div',{class:'bar-row'},[
+      el('div',{class:'bar-top'},[ el('span',{text:r.t.name}), el('span',{class:'pct', text:fmtDur(r.avg)}) ]),
+      el('div',{class:'bar-track', role:'img', 'aria-label':r.t.name+': '+fmtDur(r.avg)+' por pregunta'},[ el('div',{class:'bar-fill', style:'width:'+Math.max(1,Math.round(r.avg/max*100))+'%; background:var(--accent);'}) ])
+    ]));
+  });
+}
+
 // ---------- results ----------
 
 // Detiene el temporizador (si corría) y pasa a la pantalla de resultados.
@@ -947,6 +1011,11 @@ function renderResults(){
   document.getElementById('time-panel').hidden = state.mode!=='exam';
   renderTimeChart(document.getElementById('time-chart'));
   renderHistoryChart(document.getElementById('hist-chart'), false);
+  document.getElementById('cum-panel').hidden = false;
+  renderCumulativeChart(document.getElementById('cum-chart'));
+  renderTypeChart(document.getElementById('type-chart'));
+  document.getElementById('tt-panel').hidden = state.mode!=='exam';
+  if(state.mode==='exam') renderTopicTime(document.getElementById('tt-chart'));
 
   renderReview();
 }

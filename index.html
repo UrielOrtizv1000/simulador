@@ -12,7 +12,7 @@
   <title>Simulador universitario · Programación de Dispositivos Móviles</title>
 
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="css/estilos.css?v=dash-2">
+  <link rel="stylesheet" href="css/estilos.css?v=dash-3">
 </head>
 <body>
 
@@ -134,6 +134,20 @@
           <div class="panel-h"><h3>Historial de intentos</h3><span class="note">Calificación por examen</span></div>
           <div id="hist-chart"></div>
         </div>
+        <div class="panel c-6" id="cum-panel">
+          <div class="panel-h"><h3>Aciertos acumulados</h3><span class="note">% durante el examen</span></div>
+          <div id="cum-chart"></div>
+        </div>
+
+        <div class="panel c-6">
+          <div class="panel-h"><h3>Por tipo de pregunta</h3><span class="note">% de aciertos</span></div>
+          <div id="type-chart"></div>
+        </div>
+
+        <div class="panel c-12" id="tt-panel">
+          <div class="panel-h"><h3>Tiempo medio por tema</h3><span class="note">Segundos por pregunta</span></div>
+          <div id="tt-chart"></div>
+        </div>
       </div>
 
       <div class="review-toolbar">
@@ -151,7 +165,7 @@
 </main>
 <footer class="appfoot"><a href="https://github.com/UrielOrtizv1000/simulador" target="_blank" rel="noopener noreferrer">Simulador de práctica · Programación de dispositivos móviles</a></footer>
 
-<script src="js/preguntas.js?v=flutter-2"></script>
-<script src="js/app.js?v=dash-2"></script>
+<script src="js/preguntas.js?v=flutter-3"></script>
+<script src="js/app.js?v=dash-3"></script>
 </body>
 </html>
